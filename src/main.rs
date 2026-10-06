@@ -1,13 +1,17 @@
 mod config;
 mod database;
+mod commands;
+mod cli;
+mod model;
 
-use database::redis::RedisClient;
+use clap::Parser;
+use cli::Cli;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {    
-    let redis_client = RedisClient::new(&config::form_redis_url())?;
-    let mut _conn = redis_client.get_connection().await?;
-    println!("Successfully connected to Redis!");
+    let args = Cli::parse();
+    
+    commands::execute_command(args).await;
     
     Ok(())
 }
