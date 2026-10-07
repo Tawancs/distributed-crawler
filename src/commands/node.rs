@@ -1,12 +1,14 @@
 use std::sync::Arc;
 use tokio::sync::Semaphore;
 use reqwest::Client as HttpClient;
-use crate::database::redis::open_connections;
+use crate::database::redis::get_listener_connection;
+use crate::database::redis::get_store_connection;
 
 pub async fn start_node(redis_addr: &str) {
     println!("Connecting to Redis at {}", redis_addr);
-    let (mut listener, store) = open_connections(redis_addr).await;
-    
+    let mut listener = get_listener_connection(redis_addr).await;
+    let store = get_store_connection(redis_addr).await;
+
     let semaphore = Arc::new(Semaphore::new(10));
     let http_client = HttpClient::new();
 

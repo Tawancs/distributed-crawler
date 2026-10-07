@@ -1,15 +1,19 @@
-use redis::Client;
+use redis::{Client, aio::MultiplexedConnection};
 use crate::database::store::RedisStore;
 use crate::database::listener::RedisListener;
 
-pub async fn open_connections(redis_addr: &str) -> (RedisListener, RedisStore) {
+async fn open_connection(redis_addr: &str) -> MultiplexedConnection {
     let client = Client::open(redis_addr).expect("Invalid Redis URL");
-    
-    let listener_conn = client.get_multiplexed_async_connection().await.expect("Failed listener");
-    let writer_conn = client.get_multiplexed_async_connection().await.expect("Failed writer");
-    
-    let listener = RedisListener::new(listener_conn);
-    let store = RedisStore::new(writer_conn);
-    
-    (listener, store)
+    client.get_multiplexed_async_connection().await.expect("Failed connection")
 }
+
+pub async fn get_listener_connection(redis_addr: &str) -> RedisListener {
+    let client = open_connection(redis_addr).await;
+    RedisListener::new(client)
+}
+
+pub async fn get_store_connection(redis_addr: &str) -> RedisStore {
+    let client = open_connection(redis_addr).await;
+    RedisStore::new(client)
+}
+
