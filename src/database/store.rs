@@ -19,7 +19,6 @@ impl RedisStore {
     }
 
     pub async fn submit_task(&mut self, url: &str, job_id: &str, payload: &str) -> RedisResult<(bool, String)> {
-
         let result: (i8, String) = scripts::SUBMIT_JOB
             .key(SHARED_FRONTIER)
             .key(SHARED_SUBMITTED_URLS)
@@ -87,5 +86,22 @@ impl RedisStore {
 
         Ok(())
     }
+
+    pub async fn get_job_status(&mut self, job_id: &str) -> RedisResult<(usize, usize, usize)> {
+        let status_key = keys::status_key(job_id);
+        let stats_key = keys::stats_key(job_id);
+        
+        let (status_hash, _): (HashMap<String, i64>, HashMap<String, i64>) = redis::pipe()
+            .cmd("HGETALL").arg(&status_key)
+            .cmd("HGETALL").arg(&stats_key)
+            .query_async(&mut self.conn).await?;
+            
+        let frontier = status_hash.get("frontier_count").copied().unwrap_or(0).max(0) as usize;
+        let inflight = status_hash.get("inflight").copied().unwrap_or(0).max(0) as usize;
+        let crawled = status_hash.get("crawled_count").copied().unwrap_or(0).max(0) as usize;
+        
+        Ok((crawled, frontier, inflight))
+    }
+
 }
 

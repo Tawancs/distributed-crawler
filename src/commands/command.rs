@@ -6,15 +6,10 @@ pub async fn execute_command(args: Cli) {
     match args.command {
         Commands::Node => { node::start_node(redis_addr).await; }
         Commands::Submit { urls } => { submit::submit_url(redis_addr, urls).await; }
-        Commands::Status { job, follow } => {
-            println!("Checking status for job: {} (follow: {})", job, follow);
-            // Will implement status later
-        }
+        Commands::Status { job, follow } => { status::run_status(redis_addr, &job, follow).await; }
         Commands::Stats { job } => {
             println!("Checking stats for job: {}", job);
             // Will implement stats later
         }
     }
 }
-
-
