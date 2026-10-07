@@ -1,4 +1,4 @@
-use crate::database::redis::get_store_connection;
+use crate::database::redis::open_connection;
 use crate::model::TaskPayload;
 use nanoid::nanoid;
 
@@ -7,7 +7,7 @@ fn print_submitted_urls(job_id: String, url: String) {
 }
 
 pub async fn submit_url(redis_addr: &str, urls: Vec<String>) {
-    let mut store = get_store_connection(redis_addr).await;
+    let mut store = open_connection(redis_addr).await;
 
     for url in urls {
         // Check if URL already exists
