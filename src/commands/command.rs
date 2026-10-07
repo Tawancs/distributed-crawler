@@ -7,9 +7,6 @@ pub async fn execute_command(args: Cli) {
         Commands::Node => { node::start_node(redis_addr).await; }
         Commands::Submit { urls } => { submit::submit_url(redis_addr, urls).await; }
         Commands::Status { job, follow } => { status::run_status(redis_addr, &job, follow).await; }
-        Commands::Stats { job } => {
-            println!("Checking stats for job: {}", job);
-            // Will implement stats later
-        }
+        Commands::Stats { job } => { stats::run_stats(redis_addr, &job).await; }
     }
 }
