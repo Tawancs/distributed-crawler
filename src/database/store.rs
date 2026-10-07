@@ -103,5 +103,21 @@ impl RedisStore {
         Ok((crawled, frontier, inflight))
     }
 
+    pub async fn get_job_stats(&mut self, job_id: &str) -> RedisResult<(usize, usize, HashMap<String, usize>, u64)> {
+        let stats_key = keys::stats_key(job_id);
+        let ext_key = keys::ext_counts_key(job_id);
+        
+        let (stats_hash, ext_hash): (HashMap<String, usize>, HashMap<String, usize>) = redis::pipe()
+            .cmd("HGETALL").arg(&stats_key)
+            .cmd("HGETALL").arg(&ext_key)
+            .query_async(&mut self.conn).await?;
+            
+        let num_files = stats_hash.get("num_files").copied().unwrap_or(0);
+        let total_word_count = stats_hash.get("total_word_count").copied().unwrap_or(0) as u64;
+        let num_exts = ext_hash.len();
+        
+        Ok((num_files, num_exts, ext_hash, total_word_count))
+    }
+
 }
 
