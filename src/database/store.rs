@@ -18,9 +18,11 @@ impl RedisStore {
     }
 
     pub async fn submit_task(&mut self, url: &str, job_id: &str, payload: &str) -> RedisResult<(bool, String)> {
+
         let result: (i8, String) = scripts::SUBMIT_JOB
             .key(SHARED_FRONTIER)
             .key(SHARED_SUBMITTED_URLS)
+            .key(keys::visited_key(job_id))
             .arg(url)
             .arg(job_id)
             .arg(payload)
