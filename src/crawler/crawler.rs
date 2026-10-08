@@ -1,4 +1,4 @@
-use reqwest::Client;
+use reqwest::{Client, header};
 use std::collections::HashSet;
 use crate::database::store::RedisStore;
 use crate::model::TaskPayload;
@@ -7,8 +7,15 @@ use crate::crawler::parser::{calculate_page_stats, extract_valid_links};
 pub async fn execute_crawl(payload: TaskPayload, mut store: RedisStore, http_client: Client) {
     match http_client.get(&payload.url).send().await {
         Ok(response) => {
+            let content_type = response
+                .headers()
+                .get(header::CONTENT_TYPE)
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("")
+                .to_string();
+
             if let Ok(html) = response.text().await {
-                let (words, ext) = calculate_page_stats(&payload.url, &html);
+                let (words, ext) = calculate_page_stats(&payload.url, &html, &content_type);
                 let _ = store.update_web_stats(&payload.job_id, words, ext).await;
                 
                 let next_urls = extract_valid_links(&html, &payload.url, &payload.base_path);
