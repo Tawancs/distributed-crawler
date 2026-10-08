@@ -1,5 +1,5 @@
 use crate::cli::{Cli, Commands};
-use crate::commands::{node, submit};
+use crate::commands::{node, submit, status, stats};
 
 pub async fn execute_command(args: Cli) {
     let redis_addr = &args.redis_addr;

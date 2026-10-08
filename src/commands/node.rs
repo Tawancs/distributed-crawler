@@ -15,18 +15,21 @@ pub async fn start_node(redis_addr: &str) {
 
     println!("Crawl node started, waiting for tasks in the shared queue...");
     loop {
+        let permit = semaphore.clone().acquire_owned().await.unwrap();
+
         // wait logic
         let payload = match listener.pop_frontier().await {
             Some(p) => p,
-            None => continue,
+            None => {
+                drop(permit);
+                continue;
+            }
         };
 
         let mut store_conn = store.clone();
         if let Err(e) = store_conn.update_job_status_after_pop(&payload.job_id).await {
             eprintln!("Failed to update job status for job {}: {}", payload.job_id, e);
         }
-
-        let permit = semaphore.clone().acquire_owned().await.unwrap();
         let task_store = store.clone();
         let task_http = http_client.clone();
 
