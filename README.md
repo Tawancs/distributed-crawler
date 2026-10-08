@@ -19,13 +19,26 @@ This crawler is designed with scalability and high concurrency in mind:
 
 ## Getting Started
 
-### 1. Start Redis
+### 1. Configure the Environment
+Before starting, set up your local environment variables by copying the provided example file:
+```bash
+cp .env.example .env
+```
+Open the `.env` file and configure your Redis connection. **NOTE:** It is critical that the port number in the `REDIS_URL` precisely matches the `REDIS_PORT`!
+
+Example `.env`:
+```env
+REDIS_PORT=6379
+REDIS_URL=redis://127.0.0.1:6379
+```
+
+### 2. Start Redis
 The crawler relies on Redis to orchestrate its queues. Start it in the background using Docker Compose:
 ```bash
 docker-compose up -d
 ```
 
-### 2. Install the CLI
+### 3. Install the CLI
 Install the binary globally to use the `crawl` command from anywhere:
 ```bash
 cargo install --path .
