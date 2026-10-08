@@ -64,3 +64,38 @@ Live-streams the job status. Similar to `tail -f`, this will continuously poll R
 crawl stats <JOB_ID>
 ```
 Fetches the parsed metrics for the job natively from Redis. Prints a formatted summary of the total files crawled, the distinct file extensions found, the total word count extracted, and a specific tally of the extensions found on the site (e.g. `html`, `css`, `js`).
+
+## Testing
+
+A `testsite` folder is included in the repository containing a mini-website with interlinked pages and various file extensions (`.html`, `.css`, `.js`, `.svg`) to test the crawler's capabilities.
+
+1. **Serve the test site locally:**
+   Open a terminal and start a local HTTP server in the `testsite` directory.
+   ```bash
+   cd testsite
+   python3 -m http.server 8080
+   ```
+
+2. **Start your crawler nodes:**
+   In another terminal, start one or more worker nodes.
+   ```bash
+   crawl node
+   ```
+
+3. **Submit the job:**
+   In a third terminal, submit the local test site URL.
+   ```bash
+   crawl submit http://localhost:8080/
+   ```
+
+4. **Monitor the progress:**
+   Grab the `job-id` returned by the submit command and watch the live status.
+   ```bash
+   crawl status -f <job-id>
+   ```
+
+5. **View the results:**
+   Once the status reads `DONE`, check out the analytics to see the extracted extensions and word counts!
+   ```bash
+   crawl stats <job-id>
+   ```
